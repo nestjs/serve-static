@@ -14,11 +14,8 @@ export const serveStaticProviders: Provider[] = [
         return new NoopLoader();
       }
       const httpAdapter = httpAdapterHost.httpAdapter;
-      if (
-        httpAdapter &&
-        httpAdapter.constructor &&
-        httpAdapter.constructor.name === 'FastifyAdapter'
-      ) {
+      // Not by the class name, which bundlers may change
+      if (httpAdapter.getType?.() === 'fastify') {
         return new FastifyLoader();
       }
       // The Node adapter (@nestjs/platform-node)

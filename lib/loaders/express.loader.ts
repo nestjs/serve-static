@@ -4,10 +4,9 @@ import {
   Logger,
   NotFoundException
 } from '@nestjs/common';
-import { loadPackageSync } from '@nestjs/common/utils/load-package.util.js';
+import { loadPackage } from '@nestjs/common/utils/load-package.util.js';
 import { AbstractHttpAdapter, ApplicationConfig } from '@nestjs/core';
 import * as fs from 'fs';
-import { createRequire } from 'module';
 import { basename, dirname } from 'path';
 import { ServeStaticModuleOptions } from '../interfaces/serve-static-options.interface.js';
 import {
@@ -20,20 +19,18 @@ import { validateGlobalPrefix } from '../utils/validate-global-prefix.util.js';
 import { validatePath } from '../utils/validate-path.util.js';
 import { AbstractLoader } from './abstract.loader.js';
 
-const require = createRequire(import.meta.url);
-
 @Injectable()
 export class ExpressLoader extends AbstractLoader {
   private readonly logger = new Logger(this.constructor.name);
 
-  public register(
+  public async register(
     httpAdapter: AbstractHttpAdapter,
     config: ApplicationConfig,
     optionsArr: ServeStaticModuleOptions[]
   ) {
     const app = httpAdapter.getInstance();
     const globalPrefix = config.getGlobalPrefix();
-    optionsArr.forEach((options) => {
+    for (const options of optionsArr) {
       const renderPath = options.renderPath ?? DEFAULT_EXPRESS_RENDER_PATH;
       const clientPath = options.rootPath ?? DEFAULT_ROOT_PATH;
       const indexFilePath = this.getIndexFilePath(clientPath);
@@ -120,7 +117,7 @@ export class ExpressLoader extends AbstractLoader {
         serveRoot = `${normalizeGlobalPrefix(globalPrefix)}${serveRoot || ''}`;
       }
 
-      this.serveFiles(
+      await this.serveFiles(
         httpAdapter,
         clientPath,
         serveRoot,
@@ -159,22 +156,24 @@ export class ExpressLoader extends AbstractLoader {
         const url = httpAdapter.getRequestUrl(req);
         return next(new NotFoundException(`Cannot ${method} ${url}`));
       });
-    });
+    }
   }
 
   /**
    * Serves the files of `clientPath`, under `serveRoot` when given, with
    * `express.static`.
    */
-  protected serveFiles(
+  protected async serveFiles(
     httpAdapter: AbstractHttpAdapter,
     clientPath: string,
     serveRoot: string | undefined,
     serveStaticOptions: ServeStaticModuleOptions['serveStaticOptions']
   ) {
     const app = httpAdapter.getInstance();
-    const express = loadPackageSync('express', 'ServeStaticModule', () =>
-      require('express')
+    const express = await loadPackage(
+      'express',
+      'ServeStaticModule',
+      () => import('express')
     );
     if (serveRoot) {
       app.use(serveRoot, express.static(clientPath, serveStaticOptions));

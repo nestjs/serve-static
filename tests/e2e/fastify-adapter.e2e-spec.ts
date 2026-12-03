@@ -407,4 +407,39 @@ describe('Fastify adapter', () => {
       await app.close();
     });
   });
+
+  // As in a bundle that renames classes
+  describe('when the adapter class has another name', () => {
+    beforeAll(async () => {
+      class RenamedAdapter extends FastifyAdapter {}
+
+      app = await NestFactory.create(
+        AppModule.withFallthrough(),
+        new RenamedAdapter(),
+        {
+          logger: new NoopLogger()
+        }
+      );
+      app.setGlobalPrefix('api');
+
+      await app.init();
+      await app.getHttpAdapter().getInstance().ready();
+    });
+
+    it('should return index page', async () => {
+      return app
+        .inject({
+          method: 'GET',
+          url: '/index.html'
+        })
+        .then((result) => {
+          expect(result.statusCode).toEqual(200);
+          expect(result.payload).toContain('Static website');
+        });
+    });
+
+    afterAll(async () => {
+      await app.close();
+    });
+  });
 });

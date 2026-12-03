@@ -1,8 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { loadPackageSync } from '@nestjs/common/utils/load-package.util.js';
+import { loadPackage } from '@nestjs/common/utils/load-package.util.js';
 import { AbstractHttpAdapter, ApplicationConfig } from '@nestjs/core';
 import * as fs from 'fs';
-import { createRequire } from 'module';
 import { ServeStaticModuleOptions } from '../interfaces/serve-static-options.interface.js';
 import {
   DEFAULT_FASTIFY_RENDER_PATH,
@@ -13,21 +12,19 @@ import { validateGlobalPrefix } from '../utils/validate-global-prefix.util.js';
 import { validatePath } from '../utils/validate-path.util.js';
 import { AbstractLoader } from './abstract.loader.js';
 
-const require = createRequire(import.meta.url);
-
 @Injectable()
 export class FastifyLoader extends AbstractLoader {
-  public register(
+  public async register(
     httpAdapter: AbstractHttpAdapter,
     config: ApplicationConfig,
     optionsArr: ServeStaticModuleOptions[]
   ) {
     const app = httpAdapter.getInstance();
     const globalPrefix = config.getGlobalPrefix();
-    const fastifyStatic = loadPackageSync(
+    const fastifyStatic = await loadPackage(
       '@fastify/static',
       'ServeStaticModule',
-      () => require('@fastify/static')
+      () => import('@fastify/static')
     );
 
     optionsArr.forEach((options) => {

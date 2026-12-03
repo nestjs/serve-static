@@ -12,7 +12,7 @@ import { ExpressLoader } from './express.loader.js';
  */
 @Injectable()
 export class NodeLoader extends ExpressLoader {
-  protected serveFiles(
+  protected async serveFiles(
     httpAdapter: AbstractHttpAdapter,
     clientPath: string,
     serveRoot: string | undefined,

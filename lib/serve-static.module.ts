@@ -89,8 +89,8 @@ export class ServeStaticModule implements OnModuleInit {
     };
   }
 
-  public onModuleInit() {
+  public async onModuleInit() {
     const httpAdapter = this.httpAdapterHost.httpAdapter;
-    this.loader.register(httpAdapter, this.config, this.moduleOptions);
+    await this.loader.register(httpAdapter, this.config, this.moduleOptions);
   }
 }

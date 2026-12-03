@@ -9,7 +9,7 @@ export abstract class AbstractLoader {
     httpAdapter: AbstractHttpAdapter,
     config: ApplicationConfig,
     options: ServeStaticModuleOptions[]
-  );
+  ): void | Promise<void>;
 
   public getIndexFilePath(clientPath: string): string {
     return join(clientPath, 'index.html');
