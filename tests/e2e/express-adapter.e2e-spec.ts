@@ -10,12 +10,42 @@ import { Server } from 'net';
 import { tmpdir } from 'os';
 import { join, relative } from 'path';
 import request from 'supertest';
+import { ServeStaticModule } from '../../lib/index.js';
 import { AppModule } from '../src/app.module.js';
 import { NoopLogger } from '../utils/noop-logger.js';
 
 describe('Express adapter', () => {
   let server: Server;
   let app: INestApplication;
+
+  it('matches a RegExp renderPath relative to the configured serveRoot', async () => {
+    const app = await NestFactory.create(
+      {
+        module: AppModule,
+        imports: [
+          ServeStaticModule.forRoot({
+            rootPath: join(import.meta.dirname, '..', 'client'),
+            serveRoot: '/:locale/site',
+            renderPath: /^\/pages\/\d+$/i,
+            transformIndexHtml: (html, req: any) =>
+              html.replace('Static website', req.params.locale)
+          })
+        ]
+      },
+      { logger: new NoopLogger() }
+    );
+    try {
+      await app.init();
+      const server = app.getHttpServer();
+      await request(server)
+        .get('/en/site/PAGES/42')
+        .expect(200, /<h1>en<\/h1>/);
+      await request(server).get('/en/site/pages/about').expect(404);
+      await request(server).get('/pages/42').expect(404);
+    } finally {
+      await app.close();
+    }
+  });
 
   describe('when middleware throws generic error', () => {
     beforeAll(async () => {

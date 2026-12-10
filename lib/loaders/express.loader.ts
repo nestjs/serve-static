@@ -123,13 +123,15 @@ export class ExpressLoader extends AbstractLoader {
         serveRoot,
         options.serveStaticOptions
       );
-      if (serveRoot) {
-        const prefixedRenderPath =
-          typeof serveRoot === 'string'
-            ? serveRoot + validatePath(renderPath as string)
-            : serveRoot;
-
-        app.get(prefixedRenderPath, renderFn);
+      if (serveRoot && typeof renderPath === 'string') {
+        app.get(serveRoot + validatePath(renderPath), renderFn);
+      } else if (serveRoot && httpAdapter.getType() === 'express') {
+        // A mounted router matches the original RegExp relative to the root.
+        const express = await import('express');
+        app.use(
+          serveRoot,
+          express.Router({ mergeParams: true }).get(renderPath, renderFn)
+        );
       } else {
         app.get(renderPath, renderFn);
       }
