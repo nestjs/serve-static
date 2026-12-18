@@ -72,6 +72,38 @@ export class AppModule {
     };
   }
 
+  static withServeRootAndRegexRenderPath() {
+    return {
+      module: AppModule,
+      imports: [
+        ServeStaticModule.forRoot({
+          rootPath: join(import.meta.dirname, '..', 'client'),
+          serveRoot: '/static',
+          renderPath: /^\/app(?:\/.*)?$/,
+          serveStaticOptions: {
+            fallthrough: true
+          }
+        })
+      ]
+    };
+  }
+
+  static withServeRootAndAlternationRegexRenderPath() {
+    return {
+      module: AppModule,
+      imports: [
+        ServeStaticModule.forRoot({
+          rootPath: join(import.meta.dirname, '..', 'client'),
+          serveRoot: '/static',
+          renderPath: /\/app|\/admin/,
+          serveStaticOptions: {
+            fallthrough: true
+          }
+        })
+      ]
+    };
+  }
+
   static withTransformIndexHtml() {
     return {
       module: AppModule,

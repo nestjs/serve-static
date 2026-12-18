@@ -545,6 +545,61 @@ describe('Express adapter', () => {
     });
   });
 
+  describe('when serveRoot is combined with a RegExp renderPath', () => {
+    beforeAll(async () => {
+      app = await NestFactory.create(
+        AppModule.withServeRootAndRegexRenderPath(),
+        {
+          logger: new NoopLogger()
+        }
+      );
+
+      server = app.getHttpServer();
+      await app.init();
+    });
+
+    it('should render the index under the serveRoot', async () => {
+      const response = await request(server).get('/static/app').expect(200);
+      expect(response.text).toMatch(/Static website/);
+    });
+
+    it('should not render the index outside the serveRoot', async () => {
+      await request(server).get('/app').expect(404);
+    });
+
+    afterAll(async () => {
+      await app.close();
+    });
+  });
+
+  describe('when serveRoot is combined with an alternation RegExp renderPath', () => {
+    beforeAll(async () => {
+      app = await NestFactory.create(
+        AppModule.withServeRootAndAlternationRegexRenderPath(),
+        {
+          logger: new NoopLogger()
+        }
+      );
+
+      server = app.getHttpServer();
+      await app.init();
+    });
+
+    it('should render the index for every branch under the serveRoot', async () => {
+      await request(server).get('/static/app').expect(200);
+      await request(server).get('/static/admin').expect(200);
+    });
+
+    it('should not render the index for a branch outside the serveRoot', async () => {
+      await request(server).get('/admin').expect(404);
+      await request(server).get('/x/admin').expect(404);
+    });
+
+    afterAll(async () => {
+      await app.close();
+    });
+  });
+
   // One module, and so one options object, backs every app created from it,
   // as when an e2e suite creates a fresh app for each test.
   describe('when "useGlobalPrefix" is set and the module is reused', () => {
