@@ -1,6 +1,6 @@
 {
   "name": "@nestjs/serve-static",
-  "version": "12.1.1",
+  "version": "12.1.2",
   "description": "Serve static files and single-page applications, such as a React, Vue or Angular build, from a NestJS application.",
   "keywords": [
     "nestjs",
