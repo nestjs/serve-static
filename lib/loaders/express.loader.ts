@@ -125,9 +125,9 @@ export class ExpressLoader extends AbstractLoader {
       );
       if (serveRoot) {
         const prefixedRenderPath =
-          typeof serveRoot === 'string'
-            ? serveRoot + validatePath(renderPath as string)
-            : serveRoot;
+          typeof renderPath === 'string'
+            ? serveRoot + validatePath(renderPath)
+            : prefixRegExpRenderPath(serveRoot, renderPath);
 
         app.get(prefixedRenderPath, renderFn);
       } else {
@@ -181,4 +181,23 @@ export class ExpressLoader extends AbstractLoader {
       app.use(express.static(clientPath, serveStaticOptions));
     }
   }
+}
+
+/**
+ * Prefixes a RegExp renderPath with serveRoot, the way a string renderPath
+ * is concatenated with it. The serveRoot is a literal path, so its RegExp
+ * characters are escaped, and the pattern is wrapped in a non-capturing
+ * group so that a top-level alternation cannot escape the serveRoot. A
+ * leading anchor of the pattern is dropped, since
+ * the prefixed pattern is anchored at the serveRoot instead, and the global
+ * and sticky flags are dropped so that matching a request does not depend
+ * on where the previous match left off.
+ */
+function prefixRegExpRenderPath(serveRoot: string, renderPath: RegExp): RegExp {
+  const escapedServeRoot = serveRoot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const source = renderPath.source.startsWith('^')
+    ? renderPath.source.slice(1)
+    : renderPath.source;
+  const flags = renderPath.flags.replace(/[gy]/g, '');
+  return new RegExp(`^${escapedServeRoot}(?:${source})`, flags);
 }
