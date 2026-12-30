@@ -110,6 +110,25 @@ export class AppModule {
     };
   }
 
+  static withThrowingSetHeaders(error: unknown) {
+    return {
+      module: AppModule,
+      imports: [
+        ServeStaticModule.forRoot({
+          rootPath: join(import.meta.dirname, '..', 'client'),
+          serveStaticOptions: {
+            fallthrough: true,
+            setHeaders: (_res: any, path: string) => {
+              if (path.endsWith('.html')) {
+                throw error;
+              }
+            }
+          }
+        })
+      ]
+    };
+  }
+
   static withAsyncTransformIndexHtml() {
     return {
       module: AppModule,

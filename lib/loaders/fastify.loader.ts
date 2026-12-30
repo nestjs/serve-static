@@ -60,7 +60,19 @@ export class FastifyLoader extends AbstractLoader {
           }
 
           if (options.serveStaticOptions?.setHeaders) {
-            options.serveStaticOptions.setHeaders(res, indexFilePath, stat);
+            // An error thrown inside this callback would take down the process.
+            // Sent as the reply, it is handled as for any other file: logged,
+            // and answered by the exception filters.
+            try {
+              options.serveStaticOptions.setHeaders(res, indexFilePath, stat);
+            } catch (setHeadersErr) {
+              res.send(
+                setHeadersErr instanceof Error
+                  ? setHeadersErr
+                  : new Error('"setHeaders" failed', { cause: setHeadersErr })
+              );
+              return;
+            }
           }
 
           if (options.transformIndexHtml) {
