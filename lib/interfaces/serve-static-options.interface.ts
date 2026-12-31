@@ -73,7 +73,9 @@ export interface ServeStaticModuleOptions {
     etag?: boolean;
 
     /**
-     * Enable or disable client setting errors fall-through as unhandled requests, defaults to true, otherwise forward a client error.
+     * Enable or disable client setting errors fall-through as unhandled requests, otherwise forward a client error.
+     * Defaults to true with Express and the Node adapter, and false with Fastify,
+     * where it has to be set to true to serve the SPA fallback `index.html` instead of a 404.
      */
     fallthrough?: boolean;
 
